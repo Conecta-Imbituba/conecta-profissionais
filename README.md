@@ -1,2 +1,0 @@
-# conecta-profissionais
-conecta-profissionais
