@@ -60,6 +60,8 @@
       await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       const resultado = await firebase.auth().signInWithPopup(provedor);
       const idToken = await resultado.user.getIdToken(true);
+      const credencialGoogle = firebase.auth.GoogleAuthProvider.credentialFromResult(resultado);
+      const accessTokenGoogle = credencialGoogle && credencialGoogle.accessToken;
 
       if (!window.opener || window.opener.closed) {
         throw new Error("A janela principal do CONECTA não foi encontrada. Feche esta janela e tente novamente pelo botão do CONECTA.");
@@ -91,7 +93,8 @@
 
       const mensagemLogin = {
         type: "CONECTA_GOOGLE_AUTH_SUCCESS",
-        idToken: idToken
+        idToken: idToken,
+        accessToken: accessTokenGoogle
       };
 
       // Avisa o Apps Script (janela que abriu esta página).
