@@ -89,10 +89,23 @@
         throw new Error("Origem do CONECTA não reconhecida. Feche esta janela e inicie o login pelo site.");
       }
 
-      window.opener.postMessage({
+      const mensagemLogin = {
         type: "CONECTA_GOOGLE_AUTH_SUCCESS",
         idToken: idToken
-      }, origemRetorno);
+      };
+
+      // Avisa o Apps Script (janela que abriu esta página).
+      window.opener.postMessage(mensagemLogin, origemRetorno);
+
+      // Avisa também o cabeçalho do GitHub Pages, que envolve o Apps Script.
+      try {
+        window.opener.parent.postMessage(
+          mensagemLogin,
+          "https://gussodesouza-blip.github.io"
+        );
+      } catch (erroAviso) {
+        console.warn("Não foi possível avisar o cabeçalho do CONECTA:", erroAviso);
+      }
 
       status.textContent = "Conta confirmada! Voltando ao CONECTA...";
       setTimeout(() => window.close(), 900);
