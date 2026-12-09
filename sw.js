@@ -1,9 +1,9 @@
-const CACHE_NAME = "conecta-profissionais-v3";
+const CACHE_NAME = "conecta-profissionais-v4";
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo-conecta.png",
+  "./logo-conecta-original.png",
   "./icon-192.png",
   "./icon-512.png"
 ];
