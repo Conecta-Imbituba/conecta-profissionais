@@ -68,14 +68,16 @@
 
       try {
         const urlOrigem = new URL(origemRetorno);
-        const host = urlOrigem.hostname;
+        const host = urlOrigem.hostname.toLowerCase();
 
+        // Aceita o domínio padrão do Apps Script e seus subdomínios
+        // dinâmicos, como n-...-script.googleusercontent.com.
         origemValida =
           urlOrigem.protocol === "https:" &&
           (
             host === "script.google.com" ||
-            host === "googleusercontent.com" ||
-            host.endsWith(".googleusercontent.com")
+            host === "script.googleusercontent.com" ||
+            host.endsWith("-script.googleusercontent.com")
           );
       } catch (erro) {
         origemValida = false;
