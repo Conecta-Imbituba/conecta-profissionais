@@ -90,15 +90,25 @@
       if (dados.type !== "CONECTA_GOOGLE_AUTH_SUCCESS" || !dados.idToken) return;
 
       try {
+        // Cria a sessão Firebase também no cabeçalho principal do site.
+        if (dados.accessToken) {
+          const credencial = firebase.auth.GoogleAuthProvider.credential(
+            null,
+            dados.accessToken
+          );
+          await autenticacaoConecta.signInWithCredential(credencial);
+        }
+
         const usuario = autenticacaoConecta.currentUser;
         if (usuario) {
           tokenConectaAtual = await usuario.getIdToken();
           nomeContaConecta.textContent = usuario.displayName || usuario.email || "Conta Google conectada";
           botaoSairConecta.hidden = false;
+          enviarSessaoAoSistemaConecta();
         }
-        enviarSessaoAoSistemaConecta();
       } catch (erro) {
-        console.error("Erro ao atualizar o cabeçalho após o login:", erro);
+        console.error("Erro ao atualizar a sessão Google do CONECTA:", erro);
+        nomeContaConecta.textContent = "Não foi possível confirmar a conta";
       }
     });
 
