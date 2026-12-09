@@ -1,4 +1,4 @@
-const CACHE_NAME = "conecta-profissionais-v5";
+const CACHE_NAME = "conecta-profissionais-v6";
 const APP_FILES = [
   "./",
   "./index.html",
