@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#082f63">
+  <title>Entrar com Google | CONECTA</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#f2f5f9;font-family:Arial,sans-serif;color:#12345b}
+    main{width:min(100%,420px);background:#fff;border-radius:18px;padding:30px 24px;box-shadow:0 12px 35px #082f6318;text-align:center}
+    .marca{font-size:28px;font-weight:800;letter-spacing:1px;color:#082f63}
+    .marca span{color:#e6ad36}
+    p{line-height:1.55;color:#52657d}
+    button{width:100%;border:0;border-radius:10px;padding:15px 18px;font-size:15px;font-weight:700;cursor:pointer;background:#082f63;color:#fff}
+    button:disabled{opacity:.6;cursor:wait}
+    #status{min-height:48px;margin-top:18px;font-size:14px}
+    .nota{font-size:12px;color:#718096}
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <main>
+    <div class="marca">CONECTA<span>.</span></div>
+    <h1>Entrar com Google</h1>
+    <p>Confirme sua conta Google para continuar no CONECTA.</p>
+    <button id="entrar" type="button">CONTINUAR COM GOOGLE</button>
+    <div id="status" role="status" aria-live="polite"></div>
+    <p class="nota">Esta janela é usada somente para confirmar sua conta.</p>
+  </main>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBEpAEo4AwJxMV6jU_V1dD74cMeMOl_Www",
+    authDomain: "conecta-1e5e3.firebaseapp.com",
+    projectId: "conecta-1e5e3",
+    storageBucket: "conecta-1e5e3.firebasestorage.app",
+    messagingSenderId: "972043047671",
+    appId: "1:972043047671:web:d673a3c32e99214099b9f2",
+    measurementId: "G-XHW57G1F04"
+  };
+
+  const botao = document.getElementById("entrar");
+  const status = document.getElementById("status");
+
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  } catch (erro) {
+    status.textContent = "Não foi possível iniciar o login. Atualize a página.";
+    botao.disabled = true;
+  }
+
+  botao.addEventListener("click", async () => {
+    botao.disabled = true;
+    status.textContent = "Abrindo a confirmação do Google...";
+    try {
+      const provedor = new firebase.auth.GoogleAuthProvider();
+      provedor.addScope("email");
+      const resultado = await firebase.auth().signInWithPopup(provedor);
+      const idToken = await resultado.user.getIdToken(true);
+
+      if (!window.opener || window.opener.closed) {
+        throw new Error("A janela principal do CONECTA não foi encontrada. Feche esta janela e tente novamente pelo botão do CONECTA.");
+      }
+
+      window.opener.postMessage({
+        type: "CONECTA_GOOGLE_AUTH_SUCCESS",
+        idToken: idToken
+      }, "*");
+
+      status.textContent = "Conta confirmada! Voltando ao CONECTA...";
+      setTimeout(() => window.close(), 900);
+    } catch (erro) {
+      let mensagem = erro.message || "Tente novamente.";
+      if (erro.code === "auth/unauthorized-domain") {
+        mensagem = "Este endereço ainda não está autorizado no Firebase. Adicione gussodesouza-blip.github.io aos domínios autorizados.";
+      } else if (erro.code === "auth/popup-closed-by-user") {
+        mensagem = "A janela de confirmação do Google foi fechada.";
+      }
+      status.textContent = mensagem;
+      botao.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
