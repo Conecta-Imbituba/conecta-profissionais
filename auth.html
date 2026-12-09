@@ -64,11 +64,24 @@
       }
 
       const origemRetorno = new URLSearchParams(window.location.search).get("origin");
-      const origensPermitidas = [
-        "https://script.googleusercontent.com",
-        "https://script.google.com"
-      ];
-      if (!origensPermitidas.includes(origemRetorno)) {
+      let origemValida = false;
+
+      try {
+        const urlOrigem = new URL(origemRetorno);
+        const host = urlOrigem.hostname;
+
+        origemValida =
+          urlOrigem.protocol === "https:" &&
+          (
+            host === "script.google.com" ||
+            host === "googleusercontent.com" ||
+            host.endsWith(".googleusercontent.com")
+          );
+      } catch (erro) {
+        origemValida = false;
+      }
+
+      if (!origemValida) {
         throw new Error("Origem do CONECTA não reconhecida. Feche esta janela e inicie o login pelo site.");
       }
 
