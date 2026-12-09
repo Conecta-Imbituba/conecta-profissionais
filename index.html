@@ -25,11 +25,24 @@
     @media (max-height: 500px) { .topo { min-height: 76px; } .logo { height: 62px; } main { height: calc(100dvh - 76px); } }
     @media (max-width: 420px) { .topo { min-height: 104px; padding: 6px 10px; gap: 8px; } .logo-moldura { max-width: 72vw; padding: 4px; } .logo { width: 205px; height: 86px; } .status { font-size: 10px; } main { height: calc(100dvh - 104px); } }
   </style>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <style>
+    .conta-conecta { display:flex; flex-direction:column; align-items:flex-end; gap:7px; margin-left:auto; color:#fff; font-size:12px; font-weight:700; text-align:right; }
+    #nomeConta { max-width:260px; overflow-wrap:anywhere; }
+    #sairConta { padding:8px 14px; border:1px solid #ffc928; border-radius:22px; background:transparent; color:#fff; font-size:11px; font-weight:800; cursor:pointer; }
+    #sairConta:hover { background:#ffc928; color:#062344; }
+    #sairConta[hidden] { display:none; }
+    @media(max-width:600px) { .conta-conecta { align-items:center; text-align:center; width:100%; } }
+  </style>
 </head>
 <body>
   <header class="topo">
     <div class="logo-moldura"><img class="logo" src="./logo-conecta.png" alt="CONECTA Imbituba — Conectando pessoas e profissionais"></div>
-    <div class="status">Área profissional</div>
+    <div class="conta-conecta">
+      <span id="nomeConta">Área profissional</span>
+      <button id="sairConta" type="button" hidden>SAIR DA CONTA</button>
+    </div>
   </header>
   <main>
     <iframe
@@ -41,6 +54,72 @@
     </iframe>
   </main>
   <script>
+    // Sessão Google persistente do CONECTA (Firebase Authentication).
+    const firebaseConfigConecta = {
+      apiKey: "AIzaSyBNoqzpJdWvi1FB2dHUfUmYqSlaHeLi9CA",
+      authDomain: "conecta-1e5e3.firebaseapp.com",
+      projectId: "conecta-1e5e3",
+      storageBucket: "conecta-1e5e3.firebasestorage.app",
+      messagingSenderId: "972043047671",
+      appId: "1:972043047671:web:d673a3c32e99214099b9f2",
+      measurementId: "G-XHW57G1F04"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfigConecta);
+
+    const autenticacaoConecta = firebase.auth();
+    const iframeConecta = document.querySelector("iframe");
+    const nomeContaConecta = document.getElementById("nomeConta");
+    const botaoSairConecta = document.getElementById("sairConta");
+    let tokenConectaAtual = "";
+
+    function enviarSessaoAoSistemaConecta() {
+      if (!iframeConecta || !iframeConecta.contentWindow || !tokenConectaAtual) return;
+      iframeConecta.contentWindow.postMessage({
+        type: "CONECTA_GOOGLE_AUTH_SUCCESS",
+        idToken: tokenConectaAtual
+      }, "*");
+    }
+
+    iframeConecta.addEventListener("load", enviarSessaoAoSistemaConecta);
+
+    autenticacaoConecta.onAuthStateChanged(async usuario => {
+      if (!usuario) {
+        tokenConectaAtual = "";
+        nomeContaConecta.textContent = "Área profissional";
+        botaoSairConecta.hidden = true;
+        if (iframeConecta && iframeConecta.contentWindow) {
+          iframeConecta.contentWindow.postMessage({ type: "CONECTA_GOOGLE_AUTH_SIGNOUT" }, "*");
+        }
+        return;
+      }
+
+      nomeContaConecta.textContent = usuario.displayName || usuario.email || "Conta Google conectada";
+      botaoSairConecta.hidden = false;
+
+      try {
+        tokenConectaAtual = await usuario.getIdToken();
+        enviarSessaoAoSistemaConecta();
+      } catch (erro) {
+        console.error("Não foi possível atualizar a sessão Google:", erro);
+        nomeContaConecta.textContent = "Não foi possível confirmar a conta";
+      }
+    });
+
+    botaoSairConecta.addEventListener("click", async () => {
+      botaoSairConecta.disabled = true;
+      botaoSairConecta.textContent = "SAINDO...";
+      try {
+        await autenticacaoConecta.signOut();
+      } catch (erro) {
+        console.error("Erro ao sair da conta Google:", erro);
+        alert("Não foi possível sair da conta. Tente novamente.");
+      } finally {
+        botaoSairConecta.disabled = false;
+        botaoSairConecta.textContent = "SAIR DA CONTA";
+      }
+    });
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(err => console.error("Falha ao registrar o app:", err));
