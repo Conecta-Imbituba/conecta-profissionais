@@ -63,10 +63,19 @@
         throw new Error("A janela principal do CONECTA não foi encontrada. Feche esta janela e tente novamente pelo botão do CONECTA.");
       }
 
+      const origemRetorno = new URLSearchParams(window.location.search).get("origin");
+      const origensPermitidas = [
+        "https://script.googleusercontent.com",
+        "https://script.google.com"
+      ];
+      if (!origensPermitidas.includes(origemRetorno)) {
+        throw new Error("Origem do CONECTA não reconhecida. Feche esta janela e inicie o login pelo site.");
+      }
+
       window.opener.postMessage({
         type: "CONECTA_GOOGLE_AUTH_SUCCESS",
         idToken: idToken
-      }, "*");
+      }, origemRetorno);
 
       status.textContent = "Conta confirmada! Voltando ao CONECTA...";
       setTimeout(() => window.close(), 900);
