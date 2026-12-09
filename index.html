@@ -83,6 +83,25 @@
 
     iframeConecta.addEventListener("load", enviarSessaoAoSistemaConecta);
 
+    // Recebe a confirmação diretamente da janela de login.
+    window.addEventListener("message", async evento => {
+      if (evento.origin !== "https://gussodesouza-blip.github.io") return;
+      const dados = evento.data || {};
+      if (dados.type !== "CONECTA_GOOGLE_AUTH_SUCCESS" || !dados.idToken) return;
+
+      try {
+        const usuario = autenticacaoConecta.currentUser;
+        if (usuario) {
+          tokenConectaAtual = await usuario.getIdToken();
+          nomeContaConecta.textContent = usuario.displayName || usuario.email || "Conta Google conectada";
+          botaoSairConecta.hidden = false;
+        }
+        enviarSessaoAoSistemaConecta();
+      } catch (erro) {
+        console.error("Erro ao atualizar o cabeçalho após o login:", erro);
+      }
+    });
+
     autenticacaoConecta.onAuthStateChanged(async usuario => {
       if (!usuario) {
         tokenConectaAtual = "";
