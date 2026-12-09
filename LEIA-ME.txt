@@ -1,0 +1,20 @@
+ATUALIZAÇÃO VISUAL DO CONECTA PROFISSIONAIS
+
+Esta atualização mantém o endereço do sistema e suas funções. Ela altera apenas o cabeçalho visual, o ícone do aplicativo e a versão do cache.
+
+ARQUIVOS PARA ENVIAR AO REPOSITÓRIO GitHub gussodesouza-blip/conecta-profissionais (branch main):
+- index.html
+- sw.js
+- logo-conecta.png (novo arquivo)
+- icon-192.png (substituir)
+- icon-512.png (substituir)
+
+PASSOS:
+1. Abra https://github.com/gussodesouza-blip/conecta-profissionais
+2. Clique em Add file > Upload files.
+3. Arraste os cinco arquivos acima para a página. Se o GitHub perguntar se deseja substituir arquivos existentes, confirme para index.html, sw.js, icon-192.png e icon-512.png. logo-conecta.png é um arquivo novo.
+4. Em Commit changes, use a mensagem: Atualiza identidade visual do CONECTA Profissionais.
+5. Clique em Commit changes.
+6. Aguarde alguns minutos e abra https://gussodesouza-blip.github.io/conecta-profissionais/ para conferir.
+
+IMPORTANTE: manifest.json não precisa ser alterado. O cabeçalho passa a exibir o logotipo completo original; os ícones 192 e 512 mostram somente a cauda com as ondas. O service worker muda para v3 para atualizar o cache.

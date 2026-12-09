@@ -1,8 +1,9 @@
-const CACHE_NAME = "conecta-profissionais-v2";
+const CACHE_NAME = "conecta-profissionais-v3";
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./logo-conecta.png",
   "./icon-192.png",
   "./icon-512.png"
 ];
@@ -26,9 +27,6 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
-
-  // Cache somente os arquivos do aplicativo hospedados no GitHub Pages.
-  // O conteúdo do CONECTA/Apps Script continua sendo carregado online.
   if (url.origin === self.location.origin && request.method === "GET") {
     event.respondWith(
       fetch(request).then(response => {
