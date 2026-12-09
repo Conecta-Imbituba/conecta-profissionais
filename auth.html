@@ -56,6 +56,8 @@
     try {
       const provedor = new firebase.auth.GoogleAuthProvider();
       provedor.addScope("email");
+      // Mantém a sessão Google salva neste navegador para os próximos acessos.
+      await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       const resultado = await firebase.auth().signInWithPopup(provedor);
       const idToken = await resultado.user.getIdToken(true);
 
