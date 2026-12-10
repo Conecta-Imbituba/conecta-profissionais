@@ -10,32 +10,22 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; background: #f2f5f9; font-family: Arial, sans-serif; }
-    body { overflow: hidden; }
-    .topo { min-height: 112px; display: flex; align-items: center; gap: 14px; padding: 8px 16px; color: white; background: #082f63; border-bottom: 3px solid #e6ad36; }
-    .logo-moldura { position: relative; display: flex; align-items: center; justify-content: center; padding: 5px 7px; background: #fff; border-radius: 9px; max-width: min(270px, 68vw); }
-    .logo-moldura::after { content: ""; position: absolute; left: 19.5%; top: 35%; width: 29px; height: 39px; background: #ffb900; clip-path: polygon(50% 100%, 7% 43%, 0 31%, 0 17%, 13% 5%, 31% 0, 69% 0, 87% 5%, 100% 17%, 100% 31%, 93% 43%); pointer-events: none; }
-    .logo-moldura::before { content: ""; position: absolute; z-index: 1; left: calc(19.5% + 9px); top: calc(35% + 8px); width: 11px; height: 11px; border-radius: 50%; background: #fff; pointer-events: none; }
-    .logo { display: block; width: 250px; max-width: 100%; height: 92px; object-fit: contain; }
-    .conta-conecta { display:flex; flex-direction:column; align-items:flex-end; gap:7px; margin-left:auto; color:#fff; font-size:12px; font-weight:700; text-align:right; }
-    #nomeConta { max-width:260px; overflow-wrap:anywhere; }
-    #sairConta { padding:8px 14px; border:1px solid #ffc928; border-radius:22px; background:transparent; color:#fff; font-size:11px; font-weight:800; cursor:pointer; }
+    html, body { margin: 0; width: 100%; min-height: 100%; background: #f2f5f9; font-family: Arial, sans-serif; }
+    body { overflow-x: hidden; }
+    .topo { min-height: 48px; display: flex; align-items: center; justify-content: flex-end; padding: 5px 14px; color: white; background: #082f63; border-bottom: 2px solid #e6ad36; }
+    .conta-conecta { display:flex; flex-direction:row; align-items:center; justify-content:flex-end; gap:12px; color:#fff; font-size:12px; font-weight:700; }
+    #nomeConta { max-width: min(360px, 55vw); overflow-wrap:anywhere; }
+    #sairConta { padding:6px 12px; border:1px solid #ffc928; border-radius:22px; background:transparent; color:#fff; font-size:10px; font-weight:800; cursor:pointer; white-space:nowrap; }
     #sairConta:hover { background:#ffc928; color:#062344; }
     #sairConta[hidden] { display:none; }
-    main { height: calc(100dvh - 112px); }
-    iframe { display:block; border:0; width:100%; height:100%; background:white; }
+    main { width:100%; }
+    iframe { display:block; border:0; width:100%; min-height:calc(100vh - 48px); height:1000px; background:white; }
     @media (max-width:600px) {
-      .topo { min-height:104px; padding:6px 10px; gap:8px; }
-      .logo-moldura { max-width:65vw; padding:4px; }
-      .logo { width:205px; height:86px; }
-      .conta-conecta { font-size:10px; }
-      #nomeConta { max-width:120px; }
-      main { height:calc(100dvh - 104px); }
-    }
-    @media (max-height:500px) {
-      .topo { min-height:76px; }
-      .logo { height:62px; }
-      main { height:calc(100dvh - 76px); }
+      .topo { min-height:44px; padding:4px 9px; }
+      .conta-conecta { gap:8px; font-size:10px; }
+      #nomeConta { max-width:48vw; }
+      #sairConta { padding:6px 9px; font-size:9px; }
+      iframe { min-height:calc(100vh - 44px); }
     }
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -43,7 +33,6 @@
 </head>
 <body>
   <header class="topo">
-    <div class="logo-moldura"><img class="logo" src="./logo-conecta.png" alt="CONECTA Imbituba — Conectando pessoas e profissionais"></div>
     <div class="conta-conecta">
       <span id="nomeConta">Bem-vindo ao CONECTA</span>
       <button id="sairConta" type="button" hidden>SAIR DA CONTA</button>
@@ -90,6 +79,14 @@
     iframeConecta.addEventListener("load", enviarSessaoAoSistemaConecta);
 
     window.addEventListener("message", async evento => {
+      if (evento.source === iframeConecta.contentWindow && evento.data?.type === "CONECTA_PAGE_HEIGHT") {
+        const altura = Number(evento.data.height);
+        if (Number.isFinite(altura) && altura > 200) {
+          iframeConecta.style.height = Math.min(Math.max(altura, window.innerHeight - 48), 12000) + "px";
+        }
+        return;
+      }
+
       if (evento.origin !== "https://gussodesouza-blip.github.io") return;
       const dados = evento.data || {};
       if (dados.type !== "CONECTA_GOOGLE_AUTH_SUCCESS" || !dados.idToken) return;
