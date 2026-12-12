@@ -1,26 +1,26 @@
 {
-  "id": "./",
-  "name": "CONECTA Profissionais",
-  "short_name": "CONECTA",
-  "description": "Acesse sua área profissional no CONECTA.",
-  "start_url": "./",
-  "scope": "./",
+  "background_color": "#000000",
+  "description": "Encontre profissionais, publique seu pedido e avalie o serviço no CONECTA.",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f2f5f9",
-  "theme_color": "#17365d",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "purpose": "any",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "./clientes/icon-192.png",
+      "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "purpose": "any",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "./clientes/icon-512.png",
+      "type": "image/png"
     }
-  ]
+  ],
+  "id": "./clientes/",
+  "name": "CONECTA Clientes",
+  "orientation": "portrait",
+  "scope": "./clientes/",
+  "short_name": "CONECTA",
+  "start_url": "./clientes/",
+  "theme_color": "#000000"
 }

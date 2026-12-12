@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#082f63">
+  <meta name="description" content="Área do profissional no CONECTA Imbituba: pedidos de clientes, propostas e seu cadastro.">
+  <title>CONECTA Profissionais | Área do profissional</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+  <link rel="apple-touch-icon" href="../icon-512.png">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; background: #f2f5f9; font-family: Arial, sans-serif; }
+    body { overflow-x: hidden; }
+    iframe { display: block; border: 0; width: 100%; min-height: 100vh; height: 1000px; background: white; }
+  </style>
+</head>
+<body>
+  <main>
+    <iframe id="conectaApp" src="https://script.google.com/macros/s/AKfycbxMud62UkYQY9tGlqLnUuuYbrFaMAIOPF-7Zj2Cx6oa23_kiqn0rSnJ4MqZl6ax32U/exec?area=profissional" title="CONECTA Profissionais | Área do profissional"
+      allow="clipboard-read; clipboard-write"
+      referrerpolicy="strict-origin-when-cross-origin" loading="eager"></iframe>
+  </main>
+  <script>
+    const iframeConecta = document.getElementById("conectaApp");
+    window.addEventListener("message", evento => {
+      if (evento.source !== iframeConecta.contentWindow) return;
+      if (evento.data?.type !== "CONECTA_PAGE_HEIGHT") return;
+      const altura = Number(evento.data.height);
+      if (Number.isFinite(altura) && altura > 200) {
+        iframeConecta.style.height = Math.min(Math.max(altura, window.innerHeight), 12000) + "px";
+      }
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(err => console.error("Falha ao registrar o app:", err));
+      });
+    }
+  </script>
+</body>
+</html>
