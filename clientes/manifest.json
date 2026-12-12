@@ -1,0 +1,32 @@
+{
+  "background_color": "#000000",
+  "description": "Encontre profissionais, publique seu pedido e avalie o serviço no CONECTA.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "./icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "./icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "./icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "./",
+  "name": "CONECTA Clientes",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "CONECTA",
+  "start_url": "./",
+  "theme_color": "#000000"
+}
